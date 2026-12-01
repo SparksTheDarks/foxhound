@@ -1,0 +1,32 @@
+name: My build
+
+on:
+  workflow_dispatch:   # adds a "Run workflow" button
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # The build command from the project's README
+      - name: Build
+        shell: pwsh
+        run: cargo build --release --locked -p victory
+
+      # The author's own packaging script, used for their releases.
+      # May fail if it needs extra setup; the build above still counts.
+      - name: Build launcher package
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/build-launcher.ps1 -Package
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: foxhound-build
+          path: |
+            target/release/*.exe
+            **/foxhound-windows-x64.zip
+          if-no-files-found: warn
