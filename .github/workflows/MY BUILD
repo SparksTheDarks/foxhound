@@ -1,0 +1,29 @@
+name: My build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: pwsh
+        run: cargo build --release --locked -p victory
+
+      - name: Build launcher package
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/build-launcher.ps1 -Package
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: foxhound-build
+          path: |
+            target/release/*.exe
+            **/foxhound-windows-x64.zip
+          if-no-files-found: warn
